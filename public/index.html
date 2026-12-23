@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f3ee">
+  <title>PC 操作パネル</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1>PC 操作パネル</h1><p id="connection" role="status">PC に接続しています</p></div>
+      <button id="fullscreen" class="fullscreen-button">全画面</button>
+      <div class="clock"><time id="clock">--:--</time><span id="date"></span></div>
+    </header>
+    <div class="workspace">
+      <section class="audio" aria-labelledby="audio-title">
+        <div class="section-label"><h2 id="audio-title">PC の音量</h2><span id="mute-state">確認中</span></div>
+        <div class="level"><output id="volume">--</output><span>%</span></div>
+        <div class="meter"><div id="volume-meter"></div></div>
+        <div class="volume-actions">
+          <button class="step" data-action="volume-down" aria-label="音量を5下げる" disabled>−<small>5</small></button>
+          <button class="mute" data-action="mute" id="mute" aria-pressed="false" disabled>消音</button>
+          <button class="step" data-action="volume-up" aria-label="音量を5上げる" disabled>＋<small>5</small></button>
+        </div>
+      </section>
+      <section class="launchers" aria-labelledby="launch-title">
+        <h2 id="launch-title">PC で開く</h2>
+        <button class="launch" data-action="calculator" disabled><span class="symbol" aria-hidden="true">＋</span><span>電卓<small>さっと計算する</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+        <button class="launch" data-action="notepad" disabled><span class="symbol" aria-hidden="true">≡</span><span>メモ帳<small>思いつきを書き留める</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+        <button class="launch" data-action="folder" disabled><span class="symbol folder" aria-hidden="true"></span><span>作業フォルダー<small>このパネルの保存場所</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+      </section>
+    </div>
+    <section class="timer" aria-labelledby="timer-title">
+      <div class="timer-display"><h2 id="timer-title">集中タイマー</h2><output id="timer" aria-label="残り時間">25:00</output></div>
+      <div class="timer-controls">
+        <div class="presets" aria-label="タイマーの時間"><button data-minutes="5" aria-pressed="false">5 分</button><button data-minutes="15" aria-pressed="false">15 分</button><button data-minutes="25" aria-pressed="true">25 分</button></div>
+        <div class="timer-actions"><button id="timer-start" class="primary">開始</button><button id="timer-reset">リセット</button></div>
+      </div>
+    </section>
+    <footer><p id="feedback" role="status" aria-live="polite">ボタンを押すと、この PC を操作できます。</p><a href="/weather">時計と天気</a></footer>
+  </main>
+</body>
+</html>

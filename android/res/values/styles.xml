@@ -1,0 +1,11 @@
+<resources>
+  <color name="desk_background">#101619</color>
+  <color name="desk_accent">#8ed5ff</color>
+  <style name="DeskTheme" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:windowFullscreen">true</item>
+    <item name="android:windowBackground">@color/desk_background</item>
+    <item name="android:colorAccent">@color/desk_accent</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:fontFamily">sans</item>
+  </style>
+</resources>

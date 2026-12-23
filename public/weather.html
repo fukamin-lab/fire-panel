@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <title>東京都千代田区の時計と天気</title>
+  <link rel="stylesheet" href="/weather.css">
+  <script type="module" src="/weather.js"></script>
+</head>
+<body>
+  <main class="board" aria-label="東京都千代田区の時計と天気">
+    <header class="topbar">
+      <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 13.7 4 8a8 8 0 0 1 16 0c0 5.7-8 14-8 14Zm0-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span id="location-name">東京都千代田区</span></h1>
+      <div class="top-actions">
+        <span id="connection" role="status">天気を取得中</span>
+        <a class="source-link" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" aria-label="気象データ提供元 Open-Meteo">Open-Meteo</a>
+        <details class="weather-info">
+          <summary>情報</summary>
+          <div class="info-panel">
+            <h2>天気データについて</h2>
+            <p id="data-time">東京都千代田区・東京駅周辺の屋外気象</p>
+            <p>気温・湿度は屋外の気象モデルによる推定値です。気温は整数に丸めて表示しています。</p>
+            <p>データ提供: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><br>ライセンス: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+          </div>
+        </details>
+        <button id="refresh" aria-label="天気を更新">更新</button><button id="fullscreen">全画面</button>
+      </div>
+    </header>
+    <section class="hero" aria-label="時計と現在の天気">
+      <div class="clock-block"><time id="clock" class="clock">--:--</time><p id="date" class="date"></p></div>
+      <div class="current-weather">
+        <div id="current-icon" class="hero-icon" aria-hidden="true"></div>
+        <div class="current-values"><div class="current-temperature"><span id="temperature">--</span><span class="degree">°</span></div><p id="condition" class="condition">天気を取得しています</p><p class="humidity"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 0C8 6 1 13 1 17a9 9 0 0 0 18 0C19 13 12 6 10 0Z"/></svg><span>湿度</span> <strong id="humidity">--<small>%</small></strong></p><p class="high-low">最高 <strong id="high">--°</strong><span>/</span>最低 <strong id="low">--°</strong></p></div>
+      </div>
+    </section>
+    <section class="forecast-section hourly-section" aria-labelledby="hourly-title">
+      <div class="section-heading"><h2 id="hourly-title">今日の天気 <span>1時間ごと</span></h2><div class="hourly-actions"><span class="rain-legend">💧 降水確率</span><button id="hourly-prev" class="arrow-button" aria-label="前の時間帯">‹</button><button id="hourly-next" class="arrow-button" aria-label="次の時間帯">›</button></div></div>
+      <div id="hourly" class="hourly-track" tabindex="0" aria-label="今日0時から23時の時間別予報。左右にスワイプできます"><p class="empty">時間別予報を取得しています</p></div>
+    </section>
+    <section class="forecast-section weekly-section" aria-labelledby="weekly-title">
+      <div class="section-heading"><h2 id="weekly-title">週間天気</h2><span class="weekly-caption">最高 / 最低</span></div>
+      <div id="weekly" class="weekly-grid"><p class="empty">7日間の予報を取得しています</p></div>
+    </section>
+  </main>
+  <p id="notice" class="notice" role="status" hidden></p>
+</body>
+</html>

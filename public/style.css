@@ -1,0 +1,76 @@
+:root { color-scheme: light; font-family: "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; color: #222c29; background: #f4f3ee; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1100px; margin: auto; padding: 28px 36px 18px; }
+button { font: inherit; font-weight: 600; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; border: 1px solid #d5d9d2; border-radius: 10px; background: #fff; min-height: 52px; }
+button:active { background: #e5e9e1; transform: translateY(1px); }
+button:focus-visible { outline: 3px solid #176b52; outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .45; transform: none; }
+header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; }
+.fullscreen-button { min-height: 42px; padding: 8px 14px; margin: 0 12px 0 auto; flex-shrink: 0; background: transparent; font-size: 13px; }
+h1 { font-size: 24px; margin: 0 0 8px; letter-spacing: .02em; }
+h2 { font-size: 16px; font-weight: 600; margin: 0; }
+p { margin: 0; }
+#connection { font-size: 14px; color: #606a63; }
+#connection.online { color: #20664e; }
+#connection.offline { color: #9a4034; }
+.clock { text-align: right; }
+.clock time { display: block; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.clock span { display: block; font-size: 13px; margin-top: 5px; color: #616962; }
+.workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.audio { background: #e5e9df; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.section-label { display: flex; justify-content: space-between; gap: 10px; }
+#mute-state { font-size: 13px; color: #536454; }
+.level { display: flex; align-items: baseline; gap: 6px; padding-top: 8px; }
+.level output { font-size: 78px; font-weight: 500; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.level span { color: #627260; font-size: 22px; }
+.meter { height: 5px; background: #cbd3c5; margin: 14px 0 22px; border-radius: 3px; overflow: hidden; }
+#volume-meter { height: 100%; width: 0; background: #385e42; }
+.volume-actions { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 10px; }
+.volume-actions button { min-height: 66px; border-color: transparent; }
+.step { font-size: 27px; }
+.step small { font-size: 15px; margin-left: 3px; }
+.mute { font-size: 18px; }
+.mute[aria-pressed="true"] { background: #334d39; color: white; }
+.launchers { display: grid; gap: 10px; }
+.launchers h2 { margin-bottom: 3px; }
+.launch { width: 100%; min-height: 77px; text-align: left; display: flex; align-items: center; gap: 17px; padding: 12px 18px; font-size: 18px; }
+.launch small { display: block; font-size: 12px; font-weight: 400; color: #69716b; margin-top: 4px; }
+.symbol { width: 29px; font-size: 29px; font-weight: 400; text-align: center; color: #526456; flex-shrink: 0; }
+.folder { border: 1.6px solid #526456; height: 20px; border-radius: 2px; position: relative; }
+.folder:before { content: ''; position: absolute; top: -6px; left: 0; width: 13px; height: 5px; border: 1.6px solid #526456; border-bottom: 0; border-radius: 2px 2px 0 0; }
+.arrow { margin-left: auto; font-size: 23px; font-weight: 400; color: #758176; }
+.timer { border-top: 1px solid #d6dbd1; margin-top: 26px; padding-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.timer-display output { display: block; font-size: 46px; font-variant-numeric: tabular-nums; margin-top: 4px; letter-spacing: -.03em; }
+.timer-controls { display: flex; align-items: center; gap: 22px; }
+.presets { display: flex; gap: 6px; }
+.presets button { min-width: 58px; padding: 8px 12px; background: transparent; border-color: transparent; }
+.presets button[aria-pressed="true"] { background: #e3e8de; border-color: #cad3c4; }
+.timer-actions { display: flex; gap: 8px; }
+.timer-actions button { padding: 10px 18px; min-width: 90px; }
+button.primary { background: #2e513d; color: #fff; border-color: #2e513d; }
+button.primary:active { background: #23422f; }
+.timer.done output { color: #a64b24; }
+footer { margin-top: 18px; display: flex; align-items: center; gap: 15px; justify-content: space-between; font-size: 13px; color: #60695f; }
+@media (max-width: 780px) {
+  main { padding: 20px 22px 16px; }
+  .workspace { gap: 18px; }
+  .audio { padding: 20px; }
+  .timer-controls { gap: 10px; flex-direction: column; }
+  .presets button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  main { padding: 20px 16px; }
+  h1 { font-size: 21px; }
+  .clock time { font-size: 32px; }
+  .clock span { font-size: 11px; }
+  .workspace { grid-template-columns: 1fr; gap: 24px; }
+  .audio { padding: 22px; }
+  .launchers { grid-template-columns: 1fr; }
+  .launch { min-height: 74px; }
+  .timer { align-items: flex-start; gap: 8px; }
+  .timer-display output { font-size: 40px; }
+  .timer-actions button { min-width: 0; padding: 10px 14px; }
+  .presets button { min-width: 45px; padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
