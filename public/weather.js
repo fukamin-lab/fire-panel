@@ -1,4 +1,4 @@
-import { tokyoParts, todayHours, isUsable, condition, weatherIcon, drop, temperature, percentage } from '/weather-view.js';
+import { tokyoParts, isUsable, condition, weatherIcon, drop, temperature, percentage } from '/weather-view.js';
 
 const $ = id => document.getElementById(id);
 const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
@@ -23,15 +23,29 @@ function showNotice(message) {
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 6000);
 }
+let brightenUntil = 0;
+function updateNightMode(hour) {
+  document.body.classList.toggle('night', (hour >= 22 || hour < 6) && Date.now() >= brightenUntil);
+}
+document.addEventListener('pointerdown', () => {
+  brightenUntil = Date.now() + 5 * 60_000;
+  updateNightMode(tokyoParts().hour);
+}, { passive: true });
+
 function clock() {
   const now = tokyoParts();
   const minute = String(now.hour).padStart(2, '0') + ':' + String(now.minute).padStart(2, '0');
+  if (brightenUntil && Date.now() >= brightenUntil) {
+    brightenUntil = 0;
+    updateNightMode(now.hour);
+  }
   if (minute !== lastMinute) {
     $('clock').textContent = minute;
     $('clock').dateTime = now.day + 'T' + minute + '+09:00';
     $('date').textContent = `${now.month}月${now.date}日 ${weekdays[now.weekday]}曜日`;
     lastMinute = minute;
-    if (data) updateStatus();
+    updateNightMode(now.hour);
+    if (data) render();
   }
   if (lastDay && lastDay !== now.day) { lastRendered = ''; clearWeather(); refresh(); }
   lastDay = now.day;
@@ -41,6 +55,7 @@ function setState(state, text) {
   $('connection').textContent = text;
 }
 function clearWeather() {
+  $('condition').classList.remove('sr-only');
   $('temperature').textContent = '--';
   $('humidity').innerHTML = '--<small>%</small>';
   $('high').textContent = '--°'; $('low').textContent = '--°';
@@ -68,12 +83,17 @@ function updateArrows() {
   $('hourly-next').disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 3;
 }
 function alignHours() {
-  const first = track.querySelector('.hour-card');
-  if (!first) return;
-  const width = first.getBoundingClientRect().width;
-  const visible = Math.max(1, Math.round(track.clientWidth / width));
-  track.scrollLeft = Math.max(0, Math.min(tokyoParts().hour, 24 - visible)) * width;
+  const current = track.querySelector('.now');
+  if (!current) return;
+  track.scrollLeft += current.getBoundingClientRect().left - track.getBoundingClientRect().left;
   updateArrows();
+}
+function precipitation(value) {
+  const level = value >= 80 ? 'heavy' : value >= 50 ? 'likely' : value === 0 ? 'dry' : '';
+  return `<div class="rain ${level}">${drop}${percentage(value)}</div>`;
+}
+function forecastIcon(weather) {
+  return `<div class="forecast-icon">${weatherIcon(weather.icon, true)}</div>`;
 }
 function render() {
   if (!isUsable(data)) { clearWeather(); updateStatus(); return; }
@@ -86,28 +106,28 @@ function render() {
   const current = condition(data.current.code, data.current.isDay);
   $('temperature').textContent = String(Math.round(data.current.temperature));
   $('condition').textContent = current.label;
+  $('condition').classList.add('sr-only');
   $('current-icon').innerHTML = weatherIcon(current.icon);
   $('humidity').innerHTML = Math.round(data.current.humidity) + '<small>%</small>';
   $('high').textContent = temperature(data.daily[0].high);
   $('low').textContent = temperature(data.daily[0].low);
   const now = tokyoParts();
-  const key = data.fetchedAt + now.day;
+  const key = data.fetchedAt + now.day + now.hour;
   if (key !== lastRendered) {
-    const resetScroll = !lastRendered || lastRendered.slice(-10) !== now.day;
-    const oldScroll = track.scrollLeft;
-    track.innerHTML = todayHours(data).map(hour => {
-      const hourNumber = Number(hour.time.slice(11, 13));
+    // Include tomorrow morning so 23:00 can still align left.
+    track.innerHTML = data.hourly.slice(0, 29).map((hour, index) => {
+      const label = index >= 24 ? '明日 ' + (index - 24) + '時' : hour.time.slice(11);
       const weather = condition(hour.code, hour.isDay);
-      return `<article class="hour-card${hourNumber < now.hour ? ' past' : ''}${hourNumber === now.hour ? ' now' : ''}" aria-label="${hour.time.slice(11)} ${weather.label} 気温${temperature(hour.temperature)} 降水確率${percentage(hour.precipitationProbability)} 湿度${percentage(hour.humidity)}"><time class="hour-label">${hour.time.slice(11)}</time><div class="forecast-icon" title="${weather.label}">${weatherIcon(weather.icon, true)}</div><div class="hour-temperature">${temperature(hour.temperature)}</div><div class="rain">${drop}${percentage(hour.precipitationProbability)}</div></article>`;
+      return `<article class="hour-card${index < now.hour ? ' past' : ''}${index === now.hour ? ' now' : ''}" aria-label="${label} ${weather.label} 気温${temperature(hour.temperature)} 降水確率${percentage(hour.precipitationProbability)} 湿度${percentage(hour.humidity)}"><time class="hour-label">${label}</time>${forecastIcon(weather)}<div class="hour-temperature">${temperature(hour.temperature)}</div>${precipitation(hour.precipitationProbability)}</article>`;
     }).join('');
     $('weekly').innerHTML = data.daily.map((day, i) => {
       const weekday = new Date(day.date + 'T12:00:00+09:00').getUTCDay();
       const weather = condition(day.code);
       const label = i === 0 ? '今日' : Number(day.date.slice(-2)) + ' ' + weekdays[weekday];
-      return `<article class="day-card${i === 0 ? ' today' : ''}" aria-label="${day.date} ${weather.label} 最高${temperature(day.high)} 最低${temperature(day.low)} 降水確率${percentage(day.precipitationProbability)}"><time class="day-label${weekday === 0 ? ' sun' : weekday === 6 ? ' sat' : ''}">${label}</time><div class="forecast-icon" title="${weather.label}">${weatherIcon(weather.icon, true)}</div><div class="day-temperature">${temperature(day.high)}<span class="separator">/</span><span class="low">${temperature(day.low)}</span></div><div class="rain">${drop}${percentage(day.precipitationProbability)}</div></article>`;
+      return `<article class="day-card${i === 0 ? ' today' : ''}" aria-label="${day.date} ${weather.label} 最高${temperature(day.high)} 最低${temperature(day.low)} 降水確率${percentage(day.precipitationProbability)}"><time class="day-label${weekday === 0 ? ' sun' : weekday === 6 ? ' sat' : ''}">${label}</time>${forecastIcon(weather)}<div class="day-temperature">${temperature(day.high)}<span class="separator">/</span><span class="low">${temperature(day.low)}</span></div>${precipitation(day.precipitationProbability)}</article>`;
     }).join('');
     lastRendered = key;
-    requestAnimationFrame(() => { if (resetScroll) alignHours(); else { track.scrollLeft = oldScroll; updateArrows(); } });
+    requestAnimationFrame(alignHours);
   }
   updateStatus();
 }
@@ -166,10 +186,15 @@ for (const [id, direction] of [['hourly-prev', -1], ['hourly-next', 1]]) {
   $(id).addEventListener('click', () => { track.scrollBy({ left: direction * track.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 }
 track.addEventListener('scroll', updateArrows, { passive: true });
-window.addEventListener('resize', updateArrows);
+let returnTimer;
+track.addEventListener('scroll', () => {
+  clearTimeout(returnTimer);
+  returnTimer = setTimeout(alignHours, 30000);
+}, { passive: true });
+window.addEventListener('resize', alignHours);
 document.addEventListener('visibilitychange', () => {
   clearTimeout(timer);
-  if (!document.hidden) { clock(); refresh(); if (document.fullscreenElement) keepAwake(); }
+  if (!document.hidden) { clock(); requestAnimationFrame(alignHours); refresh(); if (document.fullscreenElement) keepAwake(); }
 });
 window.addEventListener('online', refresh);
 clock(); refresh();
