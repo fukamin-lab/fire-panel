@@ -94,7 +94,7 @@ try {
       Write-Utf8 (Join-Path $taskWeatherAssets 'weather-location.js') ('globalThis.FIRE_WEATHER_LOCATION = ' + $taskLocationJson + ';')
     }
     $taskManifest = @"
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$($taskApp.package)" android:versionCode="3" android:versionName="1.1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$($taskApp.package)" android:versionCode="$(if ($taskApp.kind -eq 'weather') { 6 } else { 3 })" android:versionName="$(if ($taskApp.kind -eq 'weather') { '1.3.0' } else { '1.1.0' })">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="28"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <application android:label="$($taskApp.title)" android:icon="@drawable/$($taskApp.icon)" android:roundIcon="@drawable/$($taskApp.icon)" android:theme="@style/DeskTheme" android:allowBackup="false" android:debuggable="false" android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security">
